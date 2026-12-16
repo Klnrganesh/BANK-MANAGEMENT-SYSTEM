@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Cards · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">CARDS & PAYMENTS</p><h1>Your cards</h1></div></header>
+<section class="form-layout cards-layout">
+  <form class="panel form-panel" method="post">
+    <h2>Request a card</h2>
+    <label>Card type
+      <select name="card_type" id="cardType" onchange="toggleCardFields()" required>
+        <option value="debit">Debit card</option>
+        <option value="credit">Credit card</option>
+      </select>
+    </label>
+    <label id="debitAccountField">Linked account
+      <select name="account_no">
+        {% for account in accounts %}
+        <option value="{{ account.account_no }}">{{ account.account_no }} · ₹{{ "{:,.2f}".format(account.balance|float) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label id="creditLimitField" style="display:none">Requested credit limit
+      <div class="money-input"><span>₹</span><input type="number" name="card_limit" min="5000" max="500000" step="1000" value="50000"></div>
+    </label>
+    <button class="btn primary" type="submit">Submit request <span>→</span></button>
+  </form>
+  <aside class="benefit-panel">
+    <p class="eyebrow">SECURE CARD SERVICES</p>
+    <h2>Everyday payments, protected.</h2>
+    <ul>
+      <li><span>✓</span> Masked card numbers</li>
+      <li><span>✓</span> Instant card blocking</li>
+      <li><span>✓</span> Credit card limits and payments</li>
+      <li><span>✓</span> Staff-issued activation</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="card-grid">
+  {% for card in cards %}
+  <article class="bank-card {{ card.card_type }} {{ 'blocked' if card.status == 'blocked' else '' }}">
+    <div class="bank-card-top"><strong>Northstar</strong><span>{{ card.card_type|title }}</span></div>
+    <div class="chip"></div>
+    <div class="card-number">•••• •••• •••• {{ card.last_four }}</div>
+    <div class="bank-card-bottom">
+      <div><small>Cardholder</small><strong>{{ session.name|upper }}</strong></div>
+      {% if card.card_type == 'credit' %}
+      <div><small>Credit limit</small><strong>₹{{ "{:,.2f}".format(card.card_limit|float) }}</strong></div>
+      {% else %}
+      <div><small>Linked account</small><strong>{{ card.account_no }}</strong></div>
+      {% endif %}
+    </div>
+  </article>
+  <div class="panel card-controls">
+    <div class="card-control-status"><span class="status {{ card.status }}">{{ card.status }}</span>
+      {% if card.status in ('active','blocked') %}
+      <form method="post" action="{{ url_for('update_card_status', card_id=card.id, status='blocked' if card.status == 'active' else 'active') }}">
+        <button class="table-action">{{ 'Block card' if card.status == 'active' else 'Unblock card' }}</button>
+      </form>
+      {% endif %}
+    </div>
+    {% if card.card_type == 'credit' and card.status == 'active' %}
+    <div class="credit-summary">
+      <div><span>Outstanding</span><strong>₹{{ "{:,.2f}".format(card.outstanding|float) }}</strong></div>
+      <div><span>Available</span><strong>₹{{ "{:,.2f}".format((card.card_limit|float-card.outstanding|float)) }}</strong></div>
+    </div>
+    <form class="card-action-form" method="post" action="{{ url_for('credit_card_purchase', card_id=card.id) }}">
+      <input type="text" name="merchant" placeholder="Merchant name" required>
+      <input type="number" name="amount" min="1" step="0.01" placeholder="Purchase amount" required>
+      <button class="table-action">Record purchase</button>
+    </form>
+    <form class="card-action-form" method="post" action="{{ url_for('pay_credit_card', card_id=card.id) }}">
+      <select name="account_no" required>{% for account in accounts %}<option value="{{ account.account_no }}">{{ account.account_no }}</option>{% endfor %}</select>
+      <input type="number" name="amount" min="1" max="{{ card.outstanding }}" step="0.01" placeholder="Payment amount" required>
+      <button class="table-action approve">Pay credit card</button>
+    </form>
+    {% endif %}
+  </div>
+  {% else %}
+  <div class="panel empty-state card-empty">No cards requested yet.</div>
+  {% endfor %}
+</section>
+<script>
+function toggleCardFields() {
+  const type = document.getElementById('cardType').value;
+  document.getElementById('debitAccountField').style.display = type === 'debit' ? 'grid' : 'none';
+  document.getElementById('creditLimitField').style.display = type === 'credit' ? 'grid' : 'none';
+}
+</script>
+{% endblock %}

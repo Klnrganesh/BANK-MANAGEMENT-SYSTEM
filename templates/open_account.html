@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Open account · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">NEW ACCOUNT</p><h1>Open an account</h1></div></header>
+<section class="form-layout">
+  <form class="panel form-panel" method="post">
+    <h2>Choose account type</h2>
+    <label class="radio-card"><input type="radio" name="account_type" value="savings" checked><div><strong>Savings Account</strong><small>Earn interest · ₹500 minimum balance</small></div><span>✓</span></label>
+    <label class="radio-card"><input type="radio" name="account_type" value="current"><div><strong>Current Account</strong><small>Business banking · ₹1,000 minimum balance</small></div><span>✓</span></label>
+    <label>Initial deposit<div class="money-input"><span>₹</span><input type="number" name="initial_deposit" min="500" step="0.01" placeholder="500.00" required></div></label>
+    <button class="btn primary" type="submit">Open account <span>→</span></button>
+  </form>
+  <aside class="benefit-panel"><p class="eyebrow">WITH EVERY ACCOUNT</p><h2>Simple, secure banking.</h2><ul><li><span>✓</span> No hidden account fees</li><li><span>✓</span> Instant transfers</li><li><span>✓</span> Real-time transaction alerts</li><li><span>✓</span> Protected with secure authentication</li></ul></aside>
+</section>
+{% endblock %}

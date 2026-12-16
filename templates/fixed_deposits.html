@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Fixed Deposits · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">SAVINGS & INVESTMENTS</p><h1>Fixed deposits</h1></div>
+</header>
+<section class="form-layout">
+  <form class="panel form-panel" method="post">
+    <h2>Create a fixed deposit</h2>
+    <label>Debit account
+      <select name="account_no" required>
+        {% for account in accounts %}
+        <option value="{{ account.account_no }}">{{ account.account_no }} · ₹{{ "{:,.2f}".format(account.balance|float) }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Deposit amount
+      <div class="money-input"><span>₹</span><input type="number" name="amount" min="1000" step="100" placeholder="25,000" required></div>
+    </label>
+    <label>Tenure
+      <select name="tenure" required>
+        <option value="12">12 months · 6.50% p.a.</option>
+        <option value="24">24 months · 7.00% p.a.</option>
+        <option value="36">36 months · 7.25% p.a.</option>
+        <option value="60">60 months · 7.50% p.a.</option>
+      </select>
+    </label>
+    <div class="loan-rate"><span>Interest type</span><strong>Simple interest</strong></div>
+    <button class="btn primary" type="submit">Create fixed deposit <span>→</span></button>
+  </form>
+  <aside class="benefit-panel">
+    <p class="eyebrow">FIXED DEPOSIT BENEFITS</p>
+    <h2>Reliable growth for your savings.</h2>
+    <ul>
+      <li><span>✓</span> Guaranteed interest rates</li>
+      <li><span>✓</span> Flexible tenure options</li>
+      <li><span>✓</span> Secure maturity payout</li>
+      <li><span>✓</span> Full transaction tracking</li>
+    </ul>
+  </aside>
+</section>
+
+<section class="panel table-panel fd-list">
+  <div class="panel-header">
+    <div><p class="eyebrow">YOUR DEPOSITS</p><h2>Fixed deposit portfolio</h2></div>
+  </div>
+  <table>
+    <thead><tr><th>Deposit</th><th>Source account</th><th>Principal</th><th>Rate</th><th>Maturity value</th><th>Maturity date</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+    {% for fd in fixed_deposits %}
+      <tr>
+        <td><strong>{{ fd.fd_number }}</strong></td>
+        <td>{{ fd.account_no }}</td>
+        <td>₹{{ "{:,.2f}".format(fd.principal|float) }}</td>
+        <td>{{ fd.interest_rate }}%</td>
+        <td>₹{{ "{:,.2f}".format(fd.maturity_amount|float) }}</td>
+        <td>{{ fd.maturity_date[:10] }}</td>
+        <td><span class="status {{ fd.status }}">{{ fd.status }}</span></td>
+        <td>
+          {% if fd.status == 'active' and fd.maturity_date[:10] <= current_date|default('') %}
+            <form method="post" action="{{ url_for('mature_fixed_deposit', fd_id=fd.id) }}"><button class="link-button">Credit payout</button></form>
+          {% elif fd.status == 'active' %}
+            <small class="muted-small">Active</small>
+          {% endif %}
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="8" class="empty-state">No fixed deposits created yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Create account · Northstar Bank{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-story">
+    <a class="brand light" href="#"><span class="brand-mark">N</span><span>Northstar</span></a>
+    <div><p class="eyebrow">JOIN NORTHSTAR</p><h1>Your financial future,<br>all in one place.</h1></div>
+  </div>
+  <div class="auth-form-wrap">
+    <form class="auth-form" method="post">
+      <p class="eyebrow">NEW CUSTOMER</p><h2>Create your account</h2>
+      <label>Full name<input type="text" name="name" placeholder="Aisha Khan" required></label>
+      <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+      <label>Phone number<input type="tel" name="phone" placeholder="9876543210" required></label>
+      <label>Password<input type="password" name="password" placeholder="At least 8 characters" minlength="8" required></label>
+      <button class="btn primary" type="submit">Create account <span>→</span></button>
+      <p class="auth-switch">Already registered? <a href="{{ url_for('login') }}">Sign in</a></p>
+    </form>
+  </div>
+</section>
+{% endblock %}

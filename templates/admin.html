@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Administration · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header admin-page-header">
+  <div><p class="eyebrow">ADMINISTRATION</p><h1>Bank management</h1></div>
+  <span class="system-status"><i></i> Secure staff session</span>
+</header>
+
+<nav class="admin-tabs">
+  <a href="#accounts" class="active">Accounts</a>
+  <a href="#loans">Loan applications</a>
+  <a href="#fixed-deposits">Fixed deposits</a>
+  <a href="#cards">Cards</a>
+</nav>
+
+<section class="admin-section" id="accounts">
+  <div class="panel table-panel">
+    <div class="panel-header">
+      <div><p class="eyebrow">CUSTOMER ACCOUNTS</p><h2>Account directory</h2></div>
+      <span class="record-count">{{ accounts|length }} records</span>
+    </div>
+    <table>
+      <thead><tr><th>Account number</th><th>Customer</th><th>Type</th><th>Available balance</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody>
+      {% for account in accounts %}
+      <tr>
+        <td><span class="account-reference">{{ account.account_no }}</span></td>
+        <td><strong>{{ account.name }}</strong></td>
+        <td>{{ account.account_type|title }}</td>
+        <td><strong>₹{{ "{:,.2f}".format(account.balance|float) }}</strong></td>
+        <td><span class="status {{ account.status }}">{{ account.status }}</span></td>
+        <td>
+          {% if account.status != 'closed' %}
+          <form method="post" action="{{ url_for('update_account_status', account_id=account.id, status='inactive' if account.status == 'active' else 'active') }}">
+            <button class="table-action">{{ 'Deactivate' if account.status == 'active' else 'Activate' }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty-state">No customer accounts found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="admin-section" id="loans">
+  <div class="panel table-panel">
+    <div class="panel-header">
+      <div><p class="eyebrow">CREDIT MANAGEMENT</p><h2>Loan applications</h2></div>
+      <span class="record-count">{{ loans|length }} applications</span>
+    </div>
+    <table>
+      <thead><tr><th>Applicant</th><th>Requested amount</th><th>Tenure</th><th>Applied on</th><th>Status</th><th>Decision</th></tr></thead>
+      <tbody>
+      {% for loan in loans %}
+      <tr>
+        <td><strong>{{ loan.name }}</strong><small class="cell-subtext">{{ loan.email }}</small></td>
+        <td><strong>₹{{ "{:,.2f}".format(loan.amount|float) }}</strong></td>
+        <td>{{ loan.tenure_months }} months</td>
+        <td>{{ loan.applied_on[:10] }}</td>
+        <td><span class="status {{ loan.status }}">{{ loan.status }}</span></td>
+        <td>
+          {% if loan.status == 'pending' %}
+          <div class="decision-actions">
+            <form method="post" action="{{ url_for('review_loan', loan_id=loan.id, status='approved') }}"><button class="table-action approve">Approve</button></form>
+            <form method="post" action="{{ url_for('review_loan', loan_id=loan.id, status='rejected') }}"><button class="table-action reject">Reject</button></form>
+          </div>
+          {% else %}<span class="muted-cell">Reviewed</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="6" class="empty-state">No loan applications found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="admin-section" id="fixed-deposits">
+  <div class="panel table-panel">
+    <div class="panel-header">
+      <div><p class="eyebrow">INVESTMENT MANAGEMENT</p><h2>Fixed deposits</h2></div>
+      <span class="record-count">{{ fixed_deposits|length }} deposits</span>
+    </div>
+    <table>
+      <thead><tr><th>Deposit number</th><th>Customer</th><th>Source account</th><th>Principal</th><th>Rate</th><th>Maturity value</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for fd in fixed_deposits %}
+      <tr>
+        <td><span class="account-reference">{{ fd.fd_number }}</span></td>
+        <td><strong>{{ fd.name }}</strong><small class="cell-subtext">{{ fd.email }}</small></td>
+        <td>{{ fd.account_no }}</td>
+        <td>₹{{ "{:,.2f}".format(fd.principal|float) }}</td>
+        <td>{{ fd.interest_rate }}%</td>
+        <td><strong>₹{{ "{:,.2f}".format(fd.maturity_amount|float) }}</strong></td>
+        <td><span class="status {{ fd.status }}">{{ fd.status }}</span></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-state">No fixed deposits found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="admin-section" id="cards">
+  <div class="panel table-panel">
+    <div class="panel-header">
+      <div><p class="eyebrow">CARD MANAGEMENT</p><h2>Debit and credit cards</h2></div>
+      <span class="record-count">{{ cards|length }} cards</span>
+    </div>
+    <table>
+      <thead><tr><th>Card</th><th>Customer</th><th>Type</th><th>Linked account</th><th>Limit / Balance</th><th>Status</th><th>Decision</th></tr></thead>
+      <tbody>
+      {% for card in cards %}
+      <tr>
+        <td><span class="account-reference">•••• {{ card.last_four }}</span></td>
+        <td><strong>{{ card.name }}</strong><small class="cell-subtext">{{ card.email }}</small></td>
+        <td>{{ card.card_type|title }}</td>
+        <td>{{ card.account_no or '—' }}</td>
+        <td>{% if card.card_type == 'credit' %}₹{{ "{:,.2f}".format(card.card_limit|float) }} limit · ₹{{ "{:,.2f}".format(card.outstanding|float) }} owed{% else %}₹0.00{% endif %}</td>
+        <td><span class="status {{ card.status }}">{{ card.status }}</span></td>
+        <td>
+          {% if card.status == 'pending' %}
+          <div class="decision-actions">
+            <form method="post" action="{{ url_for('review_card', card_id=card.id, status='active') }}"><button class="table-action approve">Activate</button></form>
+            <form method="post" action="{{ url_for('review_card', card_id=card.id, status='rejected') }}"><button class="table-action reject">Reject</button></form>
+          </div>
+          {% elif card.status in ('active','blocked') %}
+          <form method="post" action="{{ url_for('review_card', card_id=card.id, status='active' if card.status == 'blocked' else 'blocked') }}"><button class="table-action">{{ 'Unblock' if card.status == 'blocked' else 'Block' }}</button></form>
+          {% else %}<span class="muted-cell">Reviewed</span>{% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="empty-state">No cards found.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

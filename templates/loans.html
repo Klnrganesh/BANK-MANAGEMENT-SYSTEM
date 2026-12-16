@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Loans · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">LENDING</p><h1>Personal loans</h1></div></header>
+<section class="form-layout">
+  <form class="panel form-panel" method="post">
+    <h2>Apply for a loan</h2>
+    <label>Loan amount<div class="money-input"><span>₹</span><input type="number" name="amount" min="10000" max="1000000" step="100" placeholder="50,000" required></div></label>
+    <label>Repayment period<select name="tenure"><option value="12">12 months</option><option value="24">24 months</option><option value="36">36 months</option><option value="48">48 months</option><option value="60">60 months</option></select></label>
+    <div class="loan-rate"><span>Indicative interest</span><strong>9.50% p.a.</strong></div>
+    <button class="btn primary" type="submit">Submit application <span>→</span></button>
+  </form>
+  <aside class="panel applications-panel">
+    <p class="eyebrow">YOUR APPLICATIONS</p><h2>Recent requests</h2>
+    {% for loan in loans %}
+    <div class="loan-detail-card">
+      <div class="loan-row">
+        <div><strong>₹{{ "{:,.2f}".format(loan.amount|float) }}</strong><small>{{ loan.tenure_months }} months · {{ loan.applied_on[:10] }}</small></div>
+        <span class="status {{ loan.status }}">{{ loan.status }}</span>
+      </div>
+      {% if loan.status == 'approved' %}
+      <div class="loan-summary">
+        <div><span>Monthly EMI</span><strong>₹{{ "{:,.2f}".format(loan.monthly_emi|float) }}</strong></div>
+        <div><span>Paid</span><strong>₹{{ "{:,.2f}".format(loan.paid|float) }}</strong></div>
+        <div><span>Outstanding</span><strong>₹{{ "{:,.2f}".format(loan.outstanding|float) }}</strong></div>
+      </div>
+      <form class="loan-repay-form" method="post" action="{{ url_for('repay_loan', loan_id=loan.id) }}">
+        <label>Pay from
+          <select name="account_no" required>
+            {% for account in accounts %}
+            <option value="{{ account.account_no }}">{{ account.account_no }} · ₹{{ "{:,.2f}".format(account.balance|float) }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Repayment amount
+          <div class="money-input"><span>₹</span><input type="number" name="amount" min="1" max="{{ loan.outstanding }}" step="0.01" placeholder="{{ loan.monthly_emi }}" required></div>
+        </label>
+        <button class="btn primary" type="submit">Repay loan <span>→</span></button>
+      </form>
+      {% elif loan.status == 'repaid' %}
+      <div class="loan-summary"><div><span>Total repaid</span><strong>₹{{ "{:,.2f}".format(loan.paid|float) }}</strong></div><div><span>Outstanding</span><strong>₹0.00</strong></div></div>
+      {% endif %}
+    </div>
+    {% else %}
+    <div class="empty-state">No applications yet.</div>
+    {% endfor %}
+  </aside>
+</section>
+{% endblock %}

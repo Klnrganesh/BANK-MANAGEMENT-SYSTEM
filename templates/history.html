@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Transactions · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">STATEMENT</p><h1>Transactions</h1></div></header>
+<form class="filter-bar" method="get">
+  <label>Account<select name="account" onchange="this.form.submit()"><option value="all">All accounts</option>{% for account in accounts %}<option value="{{ account.account_no }}" {% if request.args.get('account') == account.account_no %}selected{% endif %}>{{ account.account_no }}</option>{% endfor %}</select></label>
+  <label>Type<select name="type" onchange="this.form.submit()"><option value="all">All types</option>{% for kind in ('deposit','withdraw','transfer_in','transfer_out') %}<option value="{{ kind }}" {% if request.args.get('type') == kind %}selected{% endif %}>{{ kind|replace('_',' ')|title }}</option>{% endfor %}</select></label>
+</form>
+<section class="panel table-panel">
+  <table><thead><tr><th>Transaction</th><th>Account</th><th>Date</th><th>Reference</th><th>Amount</th><th>Balance</th></tr></thead>
+  <tbody>{% for txn in transactions %}
+    <tr><td><div class="table-txn"><span class="txn-icon {{ txn.transaction_type }}">{{ '↓' if txn.transaction_type in ('deposit','transfer_in') else '↑' }}</span><strong>{{ txn.description }}</strong></div></td><td>{{ txn.account_no }}</td><td>{{ txn.timestamp[:16].replace('T',' ') }}</td><td>{{ txn.reference }}</td><td class="{{ 'positive' if txn.transaction_type in ('deposit','transfer_in') else 'negative' }}">{{ '+' if txn.transaction_type in ('deposit','transfer_in') else '-' }}₹{{ "{:,.2f}".format(txn.amount|float) }}</td><td>₹{{ "{:,.2f}".format(txn.balance_after|float) }}</td></tr>
+  {% else %}<tr><td colspan="6" class="empty-state">No matching transactions.</td></tr>{% endfor %}</tbody></table>
+</section>
+{% endblock %}

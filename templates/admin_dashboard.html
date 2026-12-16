@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Bank Overview · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header admin-page-header">
+  <div><p class="eyebrow">OPERATIONS CENTRE</p><h1>Bank overview</h1><small class="header-date">{{ current_date }}</small></div>
+  <div class="header-actions">
+    <span class="system-status"><i></i> Systems operational</span>
+    <a class="btn primary" href="{{ url_for('admin') }}">Manage bank <span>→</span></a>
+  </div>
+</header>
+
+<section class="stats-grid professional-stats">
+  <article><div class="stat-icon">◎</div><p>Total customers</p><h2>{{ stats.customers }}</h2><small>Registered profiles</small></article>
+  <article><div class="stat-icon">▣</div><p>Bank accounts</p><h2>{{ stats.accounts }}</h2><small>Active and inactive</small></article>
+  <article><div class="stat-icon alert">◷</div><p>Pending loans</p><h2>{{ stats.pending_loans }}</h2><small>Awaiting review</small></article>
+  <article><div class="stat-icon">◆</div><p>Active fixed deposits</p><h2>{{ stats.fixed_deposits }}</h2><small>₹{{ "{:,.2f}".format(stats.fd_value|float) }} invested</small></article>
+</section>
+
+<section class="admin-overview-grid">
+  <article class="panel table-panel live-activity">
+    <div class="panel-header">
+      <div><p class="eyebrow">LIVE LEDGER</p><h2>Recent transactions</h2></div>
+      <a href="{{ url_for('history') if session.role == 'customer' else url_for('admin') }}">View records</a>
+    </div>
+    <table>
+      <thead><tr><th>Customer</th><th>Account</th><th>Transaction</th><th>Amount</th><th>Time</th></tr></thead>
+      <tbody>
+      {% for txn in recent %}
+      <tr>
+        <td><strong>{{ txn.name }}</strong></td>
+        <td><span class="account-reference">{{ txn.account_no }}</span></td>
+        <td><span class="transaction-kind">{{ txn.transaction_type|replace('_',' ')|title }}</span></td>
+        <td><strong>₹{{ "{:,.2f}".format(txn.amount|float) }}</strong></td>
+        <td class="muted-cell">{{ txn.timestamp[:16].replace('T',' ') }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5" class="empty-state">No recent transactions.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </article>
+  <aside class="panel operations-panel">
+    <div class="panel-header"><div><p class="eyebrow">OPERATIONS</p><h2>Control centre</h2></div></div>
+    <a href="{{ url_for('admin') }}"><span>▦</span><div><strong>Account management</strong><small>Activate or review accounts</small></div><b>→</b></a>
+    <a href="{{ url_for('admin') }}#loans"><span>◷</span><div><strong>Loan processing</strong><small>{{ stats.pending_loans }} pending applications</small></div><b>→</b></a>
+    <a href="{{ url_for('admin') }}#fixed-deposits"><span>◆</span><div><strong>Fixed deposits</strong><small>Monitor deposit portfolio</small></div><b>→</b></a>
+  </aside>
+</section>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Overview · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header">
+  <div><p class="eyebrow">PERSONAL BANKING</p><h1>Good day, {{ session.name.split()[0] }}</h1></div>
+  <a class="btn primary" href="{{ url_for('transfer') }}">Transfer money <span>→</span></a>
+</header>
+
+<section class="summary-grid">
+  <article class="balance-card">
+    <p>Total balance</p><h2>₹{{ "{:,.2f}".format(total) }}</h2>
+    <span>{{ accounts|length }} active account{{ '' if accounts|length == 1 else 's' }}</span>
+  </article>
+  {% for account in accounts[:2] %}
+  <article class="account-card">
+    <div class="card-top"><span>{{ account.account_type|title }} Account</span><span class="status {{ account.status }}">{{ account.status }}</span></div>
+    <h3>₹{{ "{:,.2f}".format(account.balance|float) }}</h3>
+    <div class="account-no"><span>{{ account.account_no }}</span><span>••••</span></div>
+  </article>
+  {% else %}
+  <article class="empty-card"><div class="empty-icon">＋</div><h3>Open your first account</h3><p>Start with a savings or current account.</p><a href="{{ url_for('open_account') }}">Get started →</a></article>
+  {% endfor %}
+</section>
+
+<section class="quick-actions">
+  <button type="button" onclick="openTxn('deposit')"><span>↓</span><div><strong>Deposit</strong><small>Add funds</small></div></button>
+  <button type="button" onclick="openTxn('withdraw')"><span>↑</span><div><strong>Withdraw</strong><small>Take cash out</small></div></button>
+  <a href="{{ url_for('transfer') }}"><span>⇄</span><div><strong>Transfer</strong><small>Send money</small></div></a>
+  <a href="{{ url_for('loans') }}"><span>◫</span><div><strong>Apply for loan</strong><small>View offers</small></div></a>
+  <a href="{{ url_for('fixed_deposits') }}"><span>◆</span><div><strong>Fixed deposit</strong><small>Grow your savings</small></div></a>
+  <a href="{{ url_for('cards') }}"><span>▰</span><div><strong>Cards</strong><small>Manage cards</small></div></a>
+</section>
+
+<section class="content-grid">
+  <article class="panel transactions-panel">
+    <div class="panel-header"><div><p class="eyebrow">ACTIVITY</p><h2>Recent transactions</h2></div><a href="{{ url_for('history') }}">View all</a></div>
+    {% if transactions %}
+    <div class="transaction-list">
+      {% for txn in transactions %}
+      <div class="transaction-row">
+        <div class="txn-icon {{ txn.transaction_type }}">{{ '↓' if txn.transaction_type in ('deposit','transfer_in') else ('↑' if txn.transaction_type in ('withdraw','transfer_out') else '•') }}</div>
+        <div class="txn-main"><strong>{{ txn.description }}</strong><small>{{ txn.account_no }} · {{ txn.timestamp[:16].replace('T',' ') }}</small></div>
+        <strong class="txn-amount {{ 'positive' if txn.transaction_type in ('deposit','transfer_in') else 'negative' }}">{{ '+' if txn.transaction_type in ('deposit','transfer_in') else '-' }}₹{{ "{:,.2f}".format(txn.amount|float) }}</strong>
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}<div class="empty-state"><p>No transactions yet.</p></div>{% endif %}
+  </article>
+  <article class="panel loans-panel">
+    <div class="panel-header"><div><p class="eyebrow">LOANS</p><h2>Your applications</h2></div></div>
+    {% for loan in loans %}
+    <div class="loan-row"><div><strong>₹{{ "{:,.2f}".format(loan.amount|float) }}</strong><small>{% if loan.status == 'approved' %}₹{{ "{:,.2f}".format(loan.outstanding|float) }} outstanding{% else %}{{ loan.tenure_months }} months · {{ loan.interest_rate }}%{% endif %}</small></div><span class="status {{ loan.status }}">{{ loan.status }}</span></div>
+    {% else %}<div class="empty-state"><p>No loan applications.</p><a href="{{ url_for('loans') }}">Explore loans →</a></div>
+    {% endfor %}
+  </article>
+</section>
+
+<dialog id="txnDialog">
+  <form method="post" action="{{ url_for('transaction') }}">
+    <div class="dialog-header"><h2 id="txnTitle">Deposit funds</h2><button type="button" onclick="txnDialog.close()">×</button></div>
+    <input type="hidden" name="type" id="txnType">
+    <label>Account<select name="account_no" required>{% for account in accounts %}<option value="{{ account.account_no }}">{{ account.account_no }} · {{ account.account_type|title }} (₹{{ account.balance }})</option>{% endfor %}</select></label>
+    <label>Amount<input type="number" name="amount" min="1" step="0.01" placeholder="0.00" required></label>
+    <button class="btn primary" type="submit">Confirm <span>→</span></button>
+  </form>
+</dialog>
+<script>
+function openTxn(type) {
+  document.getElementById('txnType').value = type;
+  document.getElementById('txnTitle').textContent = type === 'deposit' ? 'Deposit funds' : 'Withdraw funds';
+  document.getElementById('txnDialog').showModal();
+}
+</script>
+{% endblock %}

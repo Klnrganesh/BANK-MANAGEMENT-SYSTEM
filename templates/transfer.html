@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Transfer · Northstar Bank{% endblock %}
+{% block content %}
+<header class="page-header"><div><p class="eyebrow">SEND MONEY</p><h1>Transfer funds</h1></div></header>
+<section class="form-layout">
+  <form class="panel form-panel" method="post">
+    <h2>Transfer details</h2>
+    <label>From account<select name="from_account" required>{% for account in accounts %}<option value="{{ account.account_no }}">{{ account.account_no }} · ₹{{ account.balance }}</option>{% endfor %}</select></label>
+    <label>Recipient account number<input type="text" name="to_account" placeholder="AC12345678" required></label>
+    <label>Amount<div class="money-input"><span>₹</span><input type="number" name="amount" min="1" step="0.01" placeholder="0.00" required></div></label>
+    <button class="btn primary" type="submit">Review & transfer <span>→</span></button>
+  </form>
+  <aside class="transfer-tip"><span>i</span><div><strong>Before you send</strong><p>Confirm the account number with the recipient. Transfers are processed immediately and cannot be reversed.</p></div></aside>
+</section>
+{% endblock %}

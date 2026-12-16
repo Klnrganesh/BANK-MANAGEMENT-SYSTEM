@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Sign in · Northstar Bank{% endblock %}
+{% block content %}
+<section class="auth-layout">
+  <div class="auth-story">
+    <a class="brand light" href="#"><span class="brand-mark">N</span><span>Northstar</span></a>
+    <div>
+      <p class="eyebrow">WELCOME TO NORTHSTAR</p>
+      <h1>Banking that moves<br>at your pace.</h1>
+      <p>Manage your money securely, make transfers in moments, and stay in control of every decision.</p>
+    </div>
+  </div>
+  <div class="auth-form-wrap">
+    <form class="auth-form" method="post">
+      <p class="eyebrow">CUSTOMER & STAFF PORTAL</p>
+      <h2>Welcome back</h2>
+      <p class="muted">Sign in to access your account.</p>
+      <label>Email address<input type="email" name="email" placeholder="you@example.com" required></label>
+      <label>Password<input type="password" name="password" placeholder="Enter your password" required></label>
+      <button class="btn primary" type="submit">Sign in <span>→</span></button>
+      <p class="auth-switch">New to Northstar? <a href="{{ url_for('register') }}">Create an account</a></p>
+      <p class="demo-note">Staff demo: staff@bank.local / admin123</p>
+    </form>
+  </div>
+</section>
+{% endblock %}
